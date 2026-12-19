@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#04080e">
+<title>Nova</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Naskh+Arabic:wght@400;700&family=Space+Mono:wght@400;700&display=swap">
+<style>
+
+:root{
+  --bg:#04080e; --bg2:#08141c;
+  --panel:rgba(12,34,44,.62); --panel-solid:#0b1f29;
+  --line:rgba(70,230,215,.22); --line-strong:rgba(70,230,215,.5);
+  --text:#e6f6f4; --muted:#7fa3a8;
+  --accent:#2de2d0; --accent-hi:#9ffff2; --accent-rgb:45,226,208;
+  --green:#3dff5a; --red:#ff2f45; --white:#e8f0f2;
+  --mono:"Space Mono",ui-monospace,monospace;
+  --sans:"Inter","Noto Naskh Arabic",system-ui,sans-serif;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input,textarea,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+svg{display:block}
+.muted{color:var(--muted)}
+.grow{flex:1}
+
+#app{height:100dvh;width:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;position:relative;
+  padding-top:var(--sat);
+  background:
+    radial-gradient(900px 500px at 50% -10%,rgba(var(--accent-rgb),.10),transparent 60%),
+    radial-gradient(700px 500px at 100% 100%,rgba(var(--accent-rgb),.07),transparent 60%),
+    var(--bg)}
+.scan{pointer-events:none;position:absolute;inset:0;z-index:50;opacity:.05;
+  background:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 3px)}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(var(--accent-rgb),.06),transparent)}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--mono);letter-spacing:.18em}
+.brand b{font-size:15px}
+.logo-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent),0 0 2px #fff inset}
+.chip{font:10px var(--mono);padding:2px 6px;border:1px solid var(--line);border-radius:6px;color:var(--muted);letter-spacing:.05em}
+.top-right{display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;font:11px var(--mono);padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.pill.off i{background:var(--red);box-shadow:0 0 8px var(--red)}
+.icon-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);color:var(--accent-hi);background:rgba(255,255,255,.02)}
+.icon-btn.sm{width:28px;height:28px;border-radius:8px}
+.icon-btn:active,.round:active,.node:active{transform:scale(.94)}
+svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- layout ---------- */
+.grid{min-height:0;min-width:0;position:relative;display:block;padding:10px 12px}
+.grid>*{display:none;height:100%;min-height:0;min-width:0;max-width:100%}
+#app[data-view=home] .grid>[data-view=home],
+#app[data-view=chat] .grid>[data-view=chat],
+#app[data-view=visual] .grid>[data-view=visual],
+#app[data-view=brief] .grid>[data-view=brief]{display:flex}
+
+.panel{flex-direction:column;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);backdrop-filter:blur(8px);overflow:hidden;position:relative}
+.panel::before{content:"";position:absolute;left:0;top:0;width:18px;height:18px;border-left:2px solid var(--accent);border-top:2px solid var(--accent);border-top-left-radius:var(--r);opacity:.8;pointer-events:none}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}
+.tag{font:700 11px var(--mono);letter-spacing:.16em;color:var(--accent-hi)}
+
+/* ---------- hero ---------- */
+.hero{flex-direction:column;gap:10px;overflow:auto;justify-content:flex-start}
+.hero-inner{position:relative;display:grid;grid-template-columns:108px 1fr;gap:44px;align-items:center;min-height:0}
+.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.wires path{fill:none;stroke-width:2;stroke-linejoin:round;filter:drop-shadow(0 0 4px currentColor)}
+.wires circle{filter:drop-shadow(0 0 5px currentColor)}
+.nodes{display:flex;flex-direction:column;gap:16px;position:relative;z-index:2}
+.node{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.12);
+  background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.02));clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%);
+  font:700 11px var(--mono);letter-spacing:.08em;text-align:left;transition:.2s}
+.node .ni{width:22px;height:22px;display:grid;place-items:center;border-radius:6px;flex:none;border:1px solid currentColor;background:rgba(0,0,0,.35)}
+.node .ni svg{width:13px;height:13px}
+.n-cyan{color:var(--accent)} .n-green{color:var(--green)} .n-red{color:var(--red)} .n-white{color:var(--white)}
+.node b{color:#fff;font-weight:700}
+.node:hover{box-shadow:0 0 14px currentColor}
+.n-green{background:linear-gradient(135deg,rgba(61,255,90,.22),rgba(61,255,90,.03))}
+.n-red{background:linear-gradient(135deg,rgba(255,47,69,.28),rgba(255,47,69,.04))}
+.n-cyan{background:linear-gradient(135deg,rgba(45,226,208,.22),rgba(45,226,208,.03))}
+
+.avatar-card{position:relative;z-index:2;aspect-ratio:1/1.12;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 20%,rgba(var(--accent-rgb),.22),rgba(6,22,30,.95) 70%);
+  box-shadow:0 0 30px rgba(var(--accent-rgb),.15) inset,0 0 24px rgba(var(--accent-rgb),.12);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%)}
+.corner{position:absolute;width:12px;height:12px;border:2px solid var(--accent);z-index:3}
+.corner.tl{left:6px;top:6px;border-right:0;border-bottom:0}.corner.tr{right:6px;top:6px;border-left:0;border-bottom:0}
+.corner.bl{left:6px;bottom:6px;border-right:0;border-top:0}.corner.br{display:none}
+.avatar{position:absolute;inset:0 0 14%;display:grid;place-items:center}
+.avatar svg{width:92%;height:100%;transform-origin:50% 60%;animation:breathe 6s ease-in-out infinite}
+.spark{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--accent-hi);box-shadow:0 0 6px var(--accent-hi);animation:float 5s ease-in-out infinite;opacity:.7}
+.s1{left:18%;top:30%}.s2{right:16%;top:20%;animation-delay:-2s}.s3{right:26%;top:62%;animation-delay:-3.4s}
+@keyframes breathe{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.035);filter:brightness(1.2)}}
+@keyframes float{0%,100%{transform:translateY(0);opacity:.2}50%{transform:translateY(-12px);opacity:.9}}
+[data-state=listening] .avatar svg{animation:pulse 1.1s ease-in-out infinite}
+[data-state=thinking] .avatar svg{animation:think 2.4s linear infinite}
+[data-state=speaking] .avatar svg{animation:speak .55s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);filter:brightness(1.1)}50%{transform:scale(1.06);filter:brightness(1.7) saturate(1.2)}}
+@keyframes think{0%{filter:hue-rotate(0) brightness(1.2)}50%{filter:hue-rotate(25deg) brightness(1.6)}100%{filter:hue-rotate(0) brightness(1.2)}}
+@keyframes speak{0%,100%{transform:scale(1.01);filter:brightness(1.3)}50%{transform:scale(1.05);filter:brightness(1.9)}}
+
+.listen-pill{position:absolute;left:8%;right:8%;bottom:8px;z-index:4;display:flex;align-items:center;justify-content:center;gap:8px;
+  height:32px;border-radius:99px;border:1px solid var(--line-strong);background:rgba(3,14,20,.82);font:700 10.5px var(--mono);color:var(--text);padding:0 12px;letter-spacing:.03em}
+.listen-pill .mic-ic svg,.listen-pill .pw svg{width:13px;height:13px;color:var(--muted)}
+.eq{display:flex;gap:2px;align-items:center;height:14px}
+.eq i{display:block;width:3px;height:4px;border-radius:2px;background:var(--accent);transition:height .2s}
+[data-state=listening] .eq i,[data-state=speaking] .eq i{animation:eq .7s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.2s!important}.eq i:nth-child(3){animation-delay:-.4s!important}.eq i:nth-child(4){animation-delay:-.1s!important}
+@keyframes eq{0%,100%{height:3px}50%{height:14px}}
+[data-state=listening] .listen-pill{border-color:var(--red);box-shadow:0 0 14px rgba(255,47,69,.4)}
+[data-state=listening] .mic-ic svg{color:var(--red)}
+
+.caption{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel);min-height:86px;max-height:180px;overflow:auto}
+.cap-label{font:700 10px var(--mono);letter-spacing:.16em;color:var(--accent)}
+.caption p{margin:6px 0 0;font-size:15px;line-height:1.7;color:var(--text)}
+.caption p:empty::before{direction:rtl;display:block;text-align:right;content:"آپ کا پرسنل AI اسسٹنٹ۔ بتائیں میں کیسے مدد کر سکتا ہوں؟";color:var(--muted)}
+
+/* ---------- visual hub ---------- */
+.stage{flex:1;min-height:0;overflow:auto;padding:14px;position:relative}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding-top:6px}
+.iso{width:130px;height:120px;filter:drop-shadow(0 0 12px rgba(var(--accent-rgb),.5))}
+.empty h3{margin:6px 0 0;font-size:18px}
+.empty p{margin:0 0 6px;font-size:14px}
+.suggest{display:grid;gap:8px;width:100%;max-width:420px;margin-top:8px}
+.suggest button{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03);text-align:start;font-size:14px;line-height:1.6}
+.suggest button em{font:700 10px var(--mono);color:var(--accent);font-style:normal}
+.suggest button:active{background:rgba(var(--accent-rgb),.12)}
+.viz h4{margin:0 0 2px;font-size:16px}
+.viz .cap{margin:0 0 10px;color:var(--muted);font-size:13px}
+.viz canvas{max-height:360px}
+.viz svg.diagram{width:100%;height:auto;max-height:480px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px}
+.viz table{width:100%;border-collapse:collapse;font-size:14px}
+.viz th,.viz td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start}
+.viz th{font:700 11px var(--mono);letter-spacing:.08em;color:var(--accent-hi)}
+
+/* ---------- briefing ---------- */
+.globe-wrap{display:grid;place-items:center;padding:8px 0 0}
+#globe{width:min(60vw,210px);height:auto;aspect-ratio:1}
+.brief-body{padding:4px 14px 16px;overflow:auto;flex:1;min-height:0}
+.brief-date{font-size:12px;color:var(--muted);margin:6px 0 2px}
+.brief-body h3{margin:0 0 4px;font-size:18px}
+.brief-sub{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.card{position:relative;padding:10px 38px 10px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;background:rgba(255,255,255,.03);margin-bottom:10px;display:block;color:inherit;text-decoration:none}
+.card b{display:block;font-size:14px;margin-bottom:3px;line-height:1.55}
+.card span{font-size:13px;color:#b9d3d6;line-height:1.65}
+.card svg{position:absolute;right:12px;top:12px;width:14px;height:14px;color:var(--muted)}
+.brief-sum{font-size:14px;line-height:1.75;margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line)}
+.hint{padding:12px;border:1px dashed var(--line-strong);border-radius:10px;color:var(--muted);font-size:13.5px;line-height:1.7}
+.hint button{margin-top:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;border:1px solid var(--line-strong);background:rgba(var(--accent-rgb),.12);color:var(--accent-hi);font:700 12px var(--mono);letter-spacing:.05em}
+.btn.danger{border-color:rgba(255,47,69,.5);color:#ff8d98;background:rgba(255,47,69,.1)}
+.btn.sm{padding:6px 10px;font-size:11px}
+
+/* ---------- chat ---------- */
+.tabs{display:flex;align-items:center;gap:2px;padding:6px 8px 0 12px;border-bottom:1px solid var(--line)}
+.tab{font:700 11px var(--mono);letter-spacing:.14em;padding:10px 10px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--accent-hi);border-color:var(--accent)}
+.mini{display:flex;align-items:center;gap:4px;font:700 10px var(--mono);padding:5px 8px;border:1px solid var(--line);border-radius:8px;color:var(--accent-hi);margin-bottom:5px}
+.mini svg{width:11px;height:11px}
+.tabpane{display:none;flex:1;min-height:0;flex-direction:column}
+.tabpane.on{display:flex}
+.msgs{flex:1;min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.sys{margin:auto;text-align:center;max-width:300px;color:var(--muted)}
+.sys .bot{width:38px;height:38px;margin:0 auto 8px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;color:var(--accent)}
+.sys b{display:block;font:700 11px var(--mono);letter-spacing:.14em;color:var(--text);margin-bottom:6px}
+.sys p{margin:0;font-size:14.5px;line-height:1.8}
+.msg{max-width:88%;padding:9px 13px;border-radius:14px;font-size:15px;line-height:1.75;word-break:break-word}
+.msg.user{align-self:flex-end;background:rgba(var(--accent-rgb),.16);border:1px solid var(--line-strong);border-end-end-radius:4px}
+.msg.bot{align-self:flex-start;background:rgba(255,255,255,.05);border:1px solid var(--line);border-end-start-radius:4px}
+.msg.err{border-color:rgba(255,47,69,.5);color:#ffb3bb}
+.msg .who{display:block;font:700 9.5px var(--mono);letter-spacing:.14em;color:var(--accent);margin-bottom:2px}
+.msg.user .who{color:var(--muted)}
+.msg code{font-family:var(--mono);font-size:12.5px;background:rgba(0,0,0,.35);padding:1px 5px;border-radius:5px}
+.msg .vchip{display:inline-flex;margin-top:6px;gap:6px;align-items:center;font:700 10.5px var(--mono);color:var(--accent-hi);border:1px solid var(--line-strong);padding:4px 9px;border-radius:99px;background:rgba(var(--accent-rgb),.1)}
+.msg.typing::after{content:"▍";animation:blink 1s steps(2) infinite;color:var(--accent)}
+@keyframes blink{50%{opacity:0}}
+.composer{display:flex;align-items:center;gap:6px;padding:8px 10px calc(8px + 0px);border-top:1px solid var(--line);background:rgba(0,0,0,.2)}
+.composer input{flex:1;min-width:0;height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:rgba(0,0,0,.35);outline:0;font-size:15px}
+.composer input:focus{border-color:var(--accent)}
+.round{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-strong);color:var(--accent-hi);flex:none}
+.round.go{background:rgba(var(--accent-rgb),.2)}
+.round.rec{background:rgba(255,47,69,.25);border-color:var(--red);color:#fff;animation:pulse 1.2s infinite}
+.lang-btn{height:40px;min-width:42px;padding:0 8px;border-radius:12px;border:1px solid var(--line);font:700 12px var(--mono);color:var(--accent-hi);flex:none}
+.list{flex:1;min-height:0;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03)}
+.row .t{flex:1;min-width:0;font-size:14.5px;line-height:1.6}
+.row .t small{display:block;color:var(--muted);font-size:11.5px;font-family:var(--mono)}
+.row .t .clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.row.on{border-color:var(--accent)}
+.row .x{color:var(--muted);width:30px;height:30px;display:grid;place-items:center;flex:none}
+.row .x:active{color:var(--red)}
+.empty-note{margin:auto;color:var(--muted);font-size:14px;text-align:center;padding:20px}
+
+/* ---------- tab bar ---------- */
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:rgba(4,10,16,.92);padding-bottom:var(--sab)}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;color:var(--muted);position:relative}
+.tabbar button em{font:700 9.5px var(--mono);font-style:normal;letter-spacing:.12em}
+.tabbar button.on{color:var(--accent-hi)}
+.tabbar button.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.tabbar button.badge::after{content:"";position:absolute;top:8px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+
+/* ---------- sheet ---------- */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:60;backdrop-filter:blur(2px)}
+.sheet{position:absolute;z-index:61;left:0;right:0;bottom:0;max-height:88%;display:flex;flex-direction:column;background:var(--panel-solid);border:1px solid var(--line-strong);border-bottom:0;border-radius:18px 18px 0 0;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);font:700 13px var(--mono);letter-spacing:.16em;color:var(--accent-hi)}
+.sheet-body{padding:14px 16px calc(18px + var(--sab));overflow:auto;display:flex;flex-direction:column;gap:14px}
+.sheet label{display:block;font:700 10.5px var(--mono);letter-spacing:.12em;color:var(--muted);margin-bottom:6px}
+.sheet input[type=text],.sheet input[type=password],.sheet select,.sheet textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);outline:0;font-size:15px}
+.sheet textarea{min-height:90px;resize:vertical;line-height:1.7}
+.sheet input:focus,.sheet select:focus,.sheet textarea:focus{border-color:var(--accent)}
+.sheet select option{background:#0b1f29}
+.sheet .help{font-size:12.5px;color:var(--muted);line-height:1.7;margin:6px 0 0}
+.sheet .help a{color:var(--accent-hi)}
+.inline{display:flex;gap:8px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px}
+.toggle div{flex:1;font-size:14.5px;line-height:1.55}
+.toggle small{display:block;color:var(--muted);font-size:12px}
+.sw{width:44px;height:24px;border-radius:99px;background:#1c3640;position:relative;flex:none;transition:.2s}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#9bb;transition:.2s}
+.sw.on{background:rgba(var(--accent-rgb),.5)}.sw.on::after{left:23px;background:var(--accent-hi)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{padding:8px 12px;border-radius:99px;border:1px solid var(--line);font-size:13px}
+.chips button.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.18);color:var(--accent-hi)}
+.sw-color{width:34px;height:34px;border-radius:50%!important;padding:0!important;border:2px solid transparent!important}
+.sw-color.on{border-color:#fff!important}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.toast{position:absolute;left:50%;bottom:calc(76px + var(--sab));transform:translateX(-50%);z-index:80;max-width:88%;padding:10px 16px;border-radius:12px;background:#0d2530;border:1px solid var(--line-strong);font-size:14px;line-height:1.6;box-shadow:0 8px 30px rgba(0,0,0,.5);text-align:center}
+
+/* ---------- desktop / tablet landscape ---------- */
+@media (min-width:980px){
+  .tabbar{display:none}
+  #app{grid-template-rows:auto minmax(0,1fr)}
+  .grid{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(440px,1.5fr) minmax(320px,1fr);grid-template-rows:auto 1fr;gap:12px;padding:12px 16px 16px}
+  .grid>*{display:flex!important}
+  .brief{grid-column:1;grid-row:1/3}
+  .hero{grid-column:2;grid-row:1;overflow:visible}
+  .visual{grid-column:2;grid-row:2}
+  .chat{grid-column:3;grid-row:1/3}
+  .hero-inner{grid-template-columns:150px 1fr;gap:48px}
+  .avatar-card{max-height:360px}
+  .caption{display:none}
+  .sheet{left:auto;top:0;width:420px;max-height:none;border-radius:0;border:0;border-left:1px solid var(--line-strong);animation:left .22s ease-out}
+  @keyframes left{from{transform:translateX(30px);opacity:0}}
+  .toast{bottom:24px}
+}
+@media (min-width:980px) and (max-height:760px){.avatar-card{max-height:260px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+</style>
+</head>
+<body>
+<div id="app" data-view="home">
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="topbar">
+    <div class="brand"><span class="logo-dot"></span><b id="brandName">NOVA</b><span class="chip">v1.0</span></div>
+    <div class="top-right">
+      <span class="pill" id="netPill"><i></i><span>Online</span></span>
+      <button class="icon-btn" data-sheet="settings" aria-label="Settings" id="topSettings"></button>
+    </div>
+  </header>
+
+  <main class="grid">
+
+    <!-- ============ LEFT: BRIEFING ============ -->
+    <section class="panel brief" data-view="brief" aria-label="Daily briefing">
+      <div class="panel-head"><span class="tag">DAILY BRIEF</span><button class="icon-btn sm" id="briefRefresh" aria-label="Refresh"></button></div>
+      <div class="globe-wrap"><canvas id="globe" width="320" height="320"></canvas></div>
+      <div class="brief-body" id="briefBody"></div>
+    </section>
+
+    <!-- ============ CENTER TOP: HERO ============ -->
+    <section class="hero" data-view="home" aria-label="Assistant">
+      <div class="hero-inner" id="hero">
+        <svg class="wires" id="wires" aria-hidden="true"></svg>
+        <div class="nodes">
+          <button class="node n-cyan"  data-sheet="memory"><span class="ni" data-icon="info"></span><b>MEMORY</b></button>
+          <button class="node n-green" data-sheet="skills"><span class="ni" data-icon="book"></span><b>SKILLS</b></button>
+          <button class="node n-red"   data-sheet="character"><span class="ni" data-icon="heart"></span><b>CHARACTER</b></button>
+          <button class="node n-white" data-sheet="settings"><span class="ni" data-icon="gear"></span><b>SETTING</b></button>
+        </div>
+        <div class="avatar-card" id="avatarCard" data-state="idle">
+          <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+          <div class="avatar">
+            <svg id="avatarSvg" viewBox="0 0 300 340" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <defs>
+                <radialGradient id="ag" cx="50%" cy="38%" r="68%">
+                  <stop offset="0" style="stop-color:var(--accent-hi);stop-opacity:.95"/>
+                  <stop offset=".5" style="stop-color:var(--accent);stop-opacity:.5"/>
+                  <stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/>
+                </radialGradient>
+                <filter id="smoke" x="-20%" y="-20%" width="140%" height="140%">
+                  <feTurbulence id="turb" type="fractalNoise" baseFrequency="0.011 0.02" numOctaves="2" seed="4" result="n"/>
+                  <feDisplacementMap in="SourceGraphic" in2="n" scale="28" xChannelSelector="R" yChannelSelector="G"/>
+                </filter>
+                <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+              </defs>
+              <path class="hood" d="M150 30C105 30 85 75 90 120C92 145 80 160 62 185C40 215 20 250 10 340L290 340C280 250 260 215 238 185C220 160 208 145 210 120C215 75 195 30 150 30Z" fill="url(#ag)" filter="url(#glow)" opacity=".55"/>
+              <g filter="url(#smoke)">
+                <path d="M150 30C105 30 85 75 90 120C92 145 80 160 62 185C40 215 20 250 10 340L290 340C280 250 260 215 238 185C220 160 208 145 210 120C215 75 195 30 150 30Z" fill="url(#ag)" opacity=".9"/>
+                <g fill="none" stroke-linecap="round" style="stroke:var(--accent-hi)">
+                  <path d="M150 40C120 60 100 100 108 150C114 190 80 220 50 300" stroke-width="2.2" opacity=".75"/>
+                  <path d="M150 40C180 60 200 100 192 150C186 190 220 220 250 300" stroke-width="2.2" opacity=".75"/>
+                  <path d="M135 45C110 80 118 130 128 160C135 190 120 240 95 330" stroke-width="1.6" opacity=".55"/>
+                  <path d="M165 45C190 80 182 130 172 160C165 190 180 240 205 330" stroke-width="1.6" opacity=".55"/>
+                  <path d="M150 36C138 90 128 140 150 176C172 140 162 90 150 36" stroke-width="2.6" opacity=".9"/>
+                  <path d="M60 232C100 206 200 206 240 232" stroke-width="2" opacity=".6"/>
+                  <path d="M38 278C100 246 200 246 262 278" stroke-width="1.6" opacity=".45"/>
+                </g>
+                <ellipse cx="150" cy="118" rx="30" ry="42" fill="#02080d" opacity=".72"/>
+              </g>
+            </svg>
+            <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i>
+          </div>
+          <button class="listen-pill" id="micPill" aria-label="Talk">
+            <span class="mic-ic" data-icon="mic"></span>
+            <span class="eq"><i></i><i></i><i></i><i></i></span>
+            <span id="pillText">Tap to talk</span>
+            <span class="pw" data-icon="power"></span>
+          </button>
+        </div>
+      </div>
+      <div class="caption" id="caption"><span class="cap-label" id="capLabel">SYSTEM READY</span><p id="capText" dir="auto"></p></div>
+    </section>
+
+    <!-- ============ CENTER BOTTOM: VISUAL HUB ============ -->
+    <section class="panel visual" data-view="visual" aria-label="Visual Hub">
+      <div class="panel-head"><span class="tag">VISUAL HUB</span><span class="muted" id="hubStatus">Ready</span></div>
+      <div class="stage" id="stage">
+        <div class="empty" id="stageEmpty">
+          <svg class="iso" viewBox="0 0 120 110" aria-hidden="true">
+            <g fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-linejoin="round">
+              <path d="M60 8l48 20-48 20L12 28z" fill="rgba(45,226,208,.08)"/>
+              <path d="M12 52l48 20 48-20" opacity=".7"/>
+              <path d="M12 76l48 20 48-20" opacity=".45"/>
+              <path d="M12 28v48M108 28v48M60 48v48" opacity=".25"/>
+            </g>
+            <g fill="var(--accent-hi)" opacity=".9"><path d="M40 34v-10l8-3v13zM52 40v-20l8-3v23zM64 36v-14l8-3v17z"/></g>
+          </svg>
+          <h3>What do you want to see?</h3>
+          <p class="muted" dir="auto">بولیں یا نیچے سے چنیں — Nova یہاں دکھائے گی۔</p>
+          <div class="suggest" id="suggest"></div>
+        </div>
+        <div class="viz" id="viz" hidden></div>
+      </div>
+    </section>
+
+    <!-- ============ RIGHT: CHAT ============ -->
+    <section class="panel chat" data-view="chat" aria-label="Chat">
+      <div class="tabs" role="tablist">
+        <button class="tab on" data-tab="voice">VOICE</button>
+        <button class="tab" data-tab="history">HISTORY</button>
+        <button class="tab" data-tab="notes">NOTES</button>
+        <span class="grow"></span>
+        <button class="mini" id="newChat"><span data-icon="plus"></span>NEW</button>
+      </div>
+
+      <div class="tabpane on" id="pane-voice">
+        <div class="msgs" id="msgs"></div>
+        <form class="composer" id="composer" autocomplete="off">
+          <button type="button" class="lang-btn" id="langBtn" title="Speech language">اردو</button>
+          <input id="input" type="text" dir="auto" placeholder="Type to Nova Voice…" enterkeyhint="send">
+          <button type="button" class="round" id="stopSpeak" aria-label="Stop" hidden></button>
+          <button type="button" class="round" id="micBtn" aria-label="Mic"></button>
+          <button type="submit" class="round go" id="sendBtn" aria-label="Send"></button>
+        </form>
+      </div>
+      <div class="tabpane" id="pane-history"><div class="list" id="historyList"></div></div>
+      <div class="tabpane" id="pane-notes">
+        <div class="list" id="notesList"></div>
+        <form class="composer" id="noteForm" autocomplete="off">
+          <input id="noteInput" type="text" dir="auto" placeholder="Add a note…">
+          <button type="submit" class="round go" id="noteAdd"></button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ BOTTOM TABS (phones) ============ -->
+  <nav class="tabbar" id="tabbar">
+    <button data-go="home" class="on"><span data-icon="home"></span><em>Home</em></button>
+    <button data-go="chat"><span data-icon="msg"></span><em>Chat</em></button>
+    <button data-go="visual" id="tabVisual"><span data-icon="chart"></span><em>Visual</em></button>
+    <button data-go="brief"><span data-icon="globe"></span><em>Brief</em></button>
+  </nav>
+
+  <!-- ============ SHEET ============ -->
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="sheet" id="sheet" hidden aria-modal="true" role="dialog">
+    <div class="sheet-head"><b id="sheetTitle"></b><button class="icon-btn" id="sheetClose" aria-label="Close"></button></div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </aside>
+
+  <div class="toast" id="toast" hidden></div>
+  <div class="scan" aria-hidden="true"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+/* Nova — AI voice assistant dashboard. Plain JS, no build step. */
+(() => {
+'use strict';
+
+/* ============================================================
+   Helpers
+============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cap = window.Capacitor;
+const isNative = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+const plugin = n => cap && cap.Plugins && cap.Plugins[n];
+
+const ICONS = {
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  mic: '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>',
+  send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>',
+  x: '<path d="M18 6L6 18M6 6l12 12"/>',
+  trash: '<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  volume: '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  chart: '<path d="M18 20V10M12 20V4M6 20v-6"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  power: '<path d="M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10"/>',
+  refresh: '<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
+  ext: '<path d="M7 17L17 7M7 7h10v10"/>',
+  bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 14h.01M15 14h.01"/>',
+};
+const icon = n => `<svg class="ic" viewBox="0 0 24 24">${ICONS[n] || ''}</svg>`;
+const paintIcons = (root = document) => $$('[data-icon]', root).forEach(el => { if (!el.firstChild) el.innerHTML = icon(el.dataset.icon); });
+
+let toastT;
+function toast(msg, ms = 3200) {
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), ms);
+}
+
+/* ============================================================
+   State (persisted in localStorage)
+============================================================ */
+const KEY = 'nova.v1';
+const DEFAULT = {
+  settings: { apiKey: '', model: 'claude-sonnet-5-5', speechLang: 'ur-PK', replyLang: 'urdu', speak: true, rate: 1 },
+  character: { name: 'Nova', userName: '', tone: 'friendly', accent: 'cyan', extra: '' },
+  skills: { memory: true, notes: true, search: true, visual: true },
+  memory: [], notes: [], chats: [], currentChat: null, brief: null,
+};
+const ACCENTS = {
+  cyan:   ['#2de2d0', '#9ffff2', '45,226,208'],
+  violet: ['#a78bfa', '#ddd2ff', '167,139,250'],
+  amber:  ['#ffb454', '#ffe2b0', '255,180,84'],
+  rose:   ['#ff6f9c', '#ffc2d6', '255,111,156'],
+  green:  ['#4ade80', '#bbf7d0', '74,222,128'],
+};
+let S;
+function load() {
+  try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { S = {}; }
+  S = { ...DEFAULT, ...S,
+    settings: { ...DEFAULT.settings, ...(S.settings || {}) },
+    character: { ...DEFAULT.character, ...(S.character || {}) },
+    skills: { ...DEFAULT.skills, ...(S.skills || {}) } };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { console.warn('save failed', e); } }
+load();
+
+function applyAccent() {
+  const [a, hi, rgb] = ACCENTS[S.character.accent] || ACCENTS.cyan;
+  const r = document.documentElement.style;
+  r.setProperty('--accent', a); r.setProperty('--accent-hi', hi); r.setProperty('--accent-rgb', rgb);
+  $('#brandName').textContent = (S.character.name || 'Nova').toUpperCase();
+}
+
+/* ============================================================
+   Runtime
+============================================================ */
+let uiState = 'idle';           // idle | listening | thinking | speaking
+let abortCtl = null;
+let busy = false;
+let lastVisual = null;
+
+function setState(st) {
+  uiState = st;
+  $('#avatarCard').dataset.state = st;
+  const n = S.character.name || 'Nova';
+  $('#pillText').textContent = { idle: 'Tap to talk', listening: `${n} is listening`, thinking: `${n} is thinking…`, speaking: `${n} is speaking` }[st];
+  $('#capLabel').textContent = { idle: 'SYSTEM READY', listening: 'LISTENING', thinking: 'THINKING', speaking: 'SPEAKING' }[st];
+  const mic = $('#micBtn');
+  mic.classList.toggle('rec', st === 'listening');
+  $('#stopSpeak').hidden = st !== 'speaking';
+}
+
+function curChat() {
+  let c = S.chats.find(c => c.id === S.currentChat);
+  if (!c) { c = { id: uid(), title: 'New chat', ts: Date.now(), messages: [] }; S.chats.unshift(c); S.currentChat = c.id; save(); }
+  return c;
+}
+
+/* ============================================================
+   Views / tabs
+============================================================ */
+function go(view) {
+  $('#app').dataset.view = view;
+  $$('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.go === view));
+  if (view === 'visual') $('#tabVisual').classList.remove('badge');
+  if (view === 'chat') requestAnimationFrame(() => { const m = $('#msgs'); m.scrollTop = m.scrollHeight; });
+  if (view === 'home') requestAnimationFrame(drawWires);
+  if (view === 'brief') maybeBrief();
+}
+function setTab(name) {
+  $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === name));
+  $$('.tabpane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + name));
+  if (name === 'history') renderHistory();
+  if (name === 'notes') renderNotes();
+}
+
+/* ============================================================
+   Chat rendering
+============================================================ */
+const fmt = t => esc(t)
+  .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+  .replace(/`([^`]+)`/g, '<code>$1</code>')
+  .replace(/\n/g, '<br>');
+
+function msgEl(m) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + (m.role === 'user' ? 'user' : 'bot') + (m.err ? ' err' : '');
+  d.dir = 'auto';
+  const who = m.role === 'user' ? (S.character.userName || 'YOU') : (S.character.name || 'Nova');
+  d.innerHTML = `<span class="who" dir="ltr">${esc(who.toUpperCase())}</span><span class="body">${fmt(m.text || '')}</span>`;
+  if (m.visual) addVisualChip(d);
+  return d;
+}
+function addVisualChip(d) {
+  if (d.querySelector('.vchip')) return;
+  const b = document.createElement('button');
+  b.className = 'vchip'; b.type = 'button'; b.innerHTML = icon('chart') + 'Visual Hub mein dekhein';
+  b.onclick = () => go('visual');
+  d.appendChild(document.createElement('br')); d.appendChild(b);
+}
+function renderChat() {
+  const box = $('#msgs'); box.innerHTML = '';
+  const c = S.chats.find(c => c.id === S.currentChat);
+  if (!c || !c.messages.length) {
+    box.innerHTML = `<div class="sys"><div class="bot">${icon('bot')}</div><b>SYSTEM READY</b><p dir="auto">آپ کا پرسنل AI اسسٹنٹ۔ بتائیں میں کیسے مدد کر سکتا ہوں؟</p></div>`;
+  } else c.messages.forEach(m => box.appendChild(msgEl(m)));
+  box.scrollTop = box.scrollHeight;
+  const last = c && [...c.messages].reverse().find(m => m.role === 'assistant' && !m.err);
+  $('#capText').textContent = last ? last.text : '';
+}
+function renderHistory() {
+  const l = $('#historyList'); l.innerHTML = '';
+  const chats = S.chats.filter(c => c.messages.length);
+  if (!chats.length) { l.innerHTML = '<div class="empty-note">ابھی کوئی پرانی چیٹ نہیں۔<br>No past chats yet.</div>'; return; }
+  chats.forEach(c => {
+    const r = document.createElement('div'); r.className = 'row' + (c.id === S.currentChat ? ' on' : '');
+    r.innerHTML = `<div class="t"><span class="clip" dir="auto">${esc(c.title)}</span><small>${new Date(c.ts).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })} · ${c.messages.length} msgs</small></div><button class="x" aria-label="Delete">${icon('trash')}</button>`;
+    r.querySelector('.t').onclick = () => { S.currentChat = c.id; save(); renderChat(); setTab('voice'); };
+    r.querySelector('.x').onclick = e => { e.stopPropagation(); S.chats = S.chats.filter(x => x.id !== c.id); if (S.currentChat === c.id) S.currentChat = null; save(); renderHistory(); renderChat(); };
+    l.appendChild(r);
+  });
+}
+function renderNotes() {
+  const l = $('#notesList'); l.innerHTML = '';
+  if (!S.notes.length) { l.innerHTML = '<div class="empty-note">کوئی نوٹ نہیں۔ کہیں: "یہ نوٹ کر لو…"<br>No notes yet.</div>'; return; }
+  S.notes.forEach(n => {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = `<div class="t" dir="auto">${n.title ? '<b>' + esc(n.title) + '</b><br>' : ''}${esc(n.text)}<small>${new Date(n.ts).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</small></div><button class="x" aria-label="Delete">${icon('trash')}</button>`;
+    r.querySelector('.x').onclick = () => { S.notes = S.notes.filter(x => x.id !== n.id); save(); renderNotes(); };
+    l.appendChild(r);
+  });
+}
+
+/* ============================================================
+   Claude API
+============================================================ */
+const API = 'https://api.anthropic.com/v1/messages';
+const hdrs = () => ({
+  'content-type': 'application/json',
+  'x-api-key': S.settings.apiKey.trim(),
+  'anthropic-version': '2023-06-01',
+  'anthropic-dangerous-direct-browser-access': 'true',
+});
+function apiError(status, text) {
+  let m = text; try { m = JSON.parse(text).error.message; } catch {}
+  if (status === 401) return 'API key galat hai ya expire ho gayi. Setting mein check karein.';
+  if (status === 429) return 'Bohat zyada requests — thori dair baad dobara koshish karein.';
+  if (status === 529 || status >= 500) return 'Claude server abhi masroof hai. Dobara koshish karein.';
+  return `Error ${status}: ${m}`;
+}
+
+const LANG_RULE = {
+  urdu: 'Reply in Urdu script (اردو), mixing in English words for technical terms the way educated Pakistanis speak. If the user writes entirely in English, reply in English.',
+  english: 'Reply in English unless the user clearly asks for another language.',
+  roman: 'Reply in Roman Urdu (Urdu written in Latin letters), mixing English technical words. If the user writes in English, reply in English.',
+};
+const TONE = {
+  friendly: 'warm, friendly and a little playful',
+  formal: 'polite, formal and precise (use respectful forms like "آپ")',
+  funny: 'witty and humorous, but still helpful',
+  calm: 'calm, gentle and concise',
+};
+function systemPrompt() {
+  const c = S.character, now = new Date();
+  const mem = S.memory.length ? S.memory.map(m => '- ' + m.fact).join('\n') : '(nothing yet)';
+  return [
+    `You are ${c.name || 'Nova'}, a personal AI voice assistant living in an Android app. Your personality: ${TONE[c.tone] || TONE.friendly}.`,
+    c.userName ? `The user's name is ${c.userName}.` : '',
+    LANG_RULE[S.settings.replyLang] || LANG_RULE.urdu,
+    'Your replies are usually read aloud, so keep them short and conversational (1-4 sentences unless detail is requested). Avoid markdown, headings, tables and emojis in spoken text.',
+    `Current date/time on the user's device: ${now.toString()}.`,
+    S.skills.memory ? `Things you remember about the user:\n${mem}\nWhen the user tells you a lasting fact or preference, or says "yaad rakhna", call the remember tool.` : '',
+    S.skills.notes ? 'When the user asks you to note something down, call save_note.' : '',
+    S.skills.visual ? 'When the user asks to see, draw, plot, compare, map out or visualize something, call show_visual (chart, table, or an SVG diagram) and give a one-line spoken explanation.' : '',
+    S.skills.search ? 'For current events, prices, scores or anything recent, use web search.' : '',
+    c.extra ? `Extra instructions from the user:\n${c.extra}` : '',
+  ].filter(Boolean).join('\n\n');
+}
+
+function toolDefs() {
+  const t = [];
+  if (S.skills.memory) {
+    t.push({ name: 'remember', description: 'Save a lasting fact or preference about the user to long-term memory.', input_schema: { type: 'object', properties: { fact: { type: 'string', description: 'One short sentence' } }, required: ['fact'] } });
+    t.push({ name: 'forget', description: 'Delete remembered facts that contain the given text.', input_schema: { type: 'object', properties: { match: { type: 'string' } }, required: ['match'] } });
+  }
+  if (S.skills.notes) t.push({ name: 'save_note', description: 'Save a note for the user.', input_schema: { type: 'object', properties: { title: { type: 'string' }, text: { type: 'string' } }, required: ['text'] } });
+  if (S.skills.visual) t.push({
+    name: 'show_visual',
+    description: 'Show a chart, table or SVG diagram in the Visual Hub panel.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        kind: { type: 'string', enum: ['chart', 'table', 'diagram'] },
+        title: { type: 'string' }, caption: { type: 'string' },
+        chart: { type: 'object', description: 'For kind=chart', properties: {
+          type: { type: 'string', enum: ['bar', 'line', 'pie', 'doughnut', 'radar', 'polarArea'] },
+          labels: { type: 'array', items: { type: 'string' } },
+          datasets: { type: 'array', items: { type: 'object', properties: { label: { type: 'string' }, data: { type: 'array', items: { type: 'number' } } }, required: ['data'] } } } },
+        table: { type: 'object', description: 'For kind=table', properties: { columns: { type: 'array', items: { type: 'string' } }, rows: { type: 'array', items: { type: 'array', items: { type: 'string' } } } } },
+        svg: { type: 'string', description: 'For kind=diagram: one complete <svg> element with a viewBox (about 0 0 600 400). Dark background is provided: use light/neon strokes (#9ffff2, #2de2d0, #ffb454, #ff6f9c) and fill="none" for outlines. No scripts, no external references.' },
+      },
+      required: ['kind', 'title'],
+    },
+  });
+  if (S.skills.search) t.push({ type: 'web_search_20250305', name: 'web_search', max_uses: 3 });
+  return t;
+}
+
+const TOOLS = {
+  remember({ fact }) { if (!fact) return 'empty'; if (!S.memory.some(m => m.fact === fact)) S.memory.push({ id: uid(), fact, ts: Date.now() }); save(); return 'Saved.'; },
+  forget({ match }) { const n = S.memory.length; S.memory = S.memory.filter(m => !m.fact.toLowerCase().includes(String(match).toLowerCase())); save(); return `Removed ${n - S.memory.length} item(s).`; },
+  save_note({ title, text }) { S.notes.unshift({ id: uid(), title: title || '', text, ts: Date.now() }); save(); renderNotes(); return 'Note saved.'; },
+  show_visual(input) { return renderVisual(input); },
+};
+
+async function streamClaude({ messages, tools, onText }) {
+  const body = { model: S.settings.model || 'claude-sonnet-5-5', max_tokens: 1500, system: systemPrompt(), messages, stream: true };
+  if (tools.length) body.tools = tools;
+  const res = await fetch(API, { method: 'POST', headers: hdrs(), body: JSON.stringify(body), signal: abortCtl.signal });
+  if (!res.ok) { const e = new Error(apiError(res.status, await res.text())); e.status = res.status; throw e; }
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  const blocks = []; let stop = null, buf = '';
+  const handle = ev => {
+    if (ev.type === 'content_block_start') blocks[ev.index] = { ...ev.content_block, _json: '' };
+    else if (ev.type === 'content_block_delta') {
+      const b = blocks[ev.index], d = ev.delta; if (!b) return;
+      if (d.type === 'text_delta') { b.text = (b.text || '') + d.text; onText(d.text); }
+      else if (d.type === 'input_json_delta') b._json += d.partial_json;
+    } else if (ev.type === 'content_block_stop') {
+      const b = blocks[ev.index]; if (b && b.type === 'tool_use') { try { b.input = b._json ? JSON.parse(b._json) : {}; } catch { b.input = {}; } }
+    } else if (ev.type === 'message_delta') stop = ev.delta.stop_reason;
+    else if (ev.type === 'error') throw new Error(ev.error?.message || 'stream error');
+  };
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n\n')) >= 0) {
+      const raw = buf.slice(0, i); buf = buf.slice(i + 2);
+      const line = raw.split('\n').find(l => l.startsWith('data:')); if (!line) continue;
+      try { handle(JSON.parse(line.slice(5))); } catch (e) { if (e.message && !(e instanceof SyntaxError)) throw e; }
+    }
+  }
+  return { blocks: blocks.filter(Boolean), stop };
+}
+const passBlock = b => {
+  const { _json, ...rest } = b; delete rest.citations;
+  return rest;
+};
+
+function historyForApi(c) {
+  const out = [];
+  c.messages.filter(m => !m.err && m.text).slice(-24).forEach(m => {
+    const role = m.role === 'user' ? 'user' : 'assistant';
+    if (out.length && out[out.length - 1].role === role) out[out.length - 1].content += '\n' + m.text;
+    else out.push({ role, content: m.text });
+  });
+  while (out.length && out[0].role !== 'user') out.shift();
+  return out;
+}
+
+async function send(text) {
+  text = (text || '').trim();
+  if (!text || busy) return;
+  const c = curChat();
+  stopSpeaking();
+  if (!c.messages.length) c.title = text.slice(0, 48);
+  c.messages.push({ role: 'user', text }); c.ts = Date.now(); save();
+  $('#input').value = '';
+  renderChat();
+  if (!S.settings.apiKey.trim()) {
+    c.messages.push({ role: 'assistant', err: true, text: 'پہلے Setting میں اپنی Claude API key ڈالیں۔ (Setting → API key)' });
+    save(); renderChat(); toast('API key ڈالنا باقی ہے'); openSheet('settings'); setState('idle'); return;
+  }
+  busy = true; setState('thinking'); abortCtl = new AbortController();
+  const bot = { role: 'assistant', text: '' }; c.messages.push(bot);
+  const el = msgEl(bot); el.classList.add('typing'); $('#msgs').appendChild(el);
+  const bodyEl = el.querySelector('.body');
+  const scroll = () => { const m = $('#msgs'); m.scrollTop = m.scrollHeight; };
+  scroll();
+  let tools = toolDefs();
+  const msgs = historyForApi({ messages: c.messages.slice(0, -1) });
+  try {
+    for (let turn = 0; turn < 5; turn++) {
+      let res;
+      try {
+        res = await streamClaude({ messages: msgs, tools, onText: t => { bot.text += t; bodyEl.innerHTML = fmt(bot.text); $('#capText').textContent = bot.text; scroll(); } });
+      } catch (e) {
+        if (e.status === 400 && tools.some(t => t.name === 'web_search') && /search|tool/i.test(e.message)) { tools = tools.filter(t => t.name !== 'web_search'); toast('Web search is account par available nahi'); turn--; continue; }
+        throw e;
+      }
+      const used = res.blocks.filter(b => b.type === 'tool_use');
+      if (res.stop !== 'tool_use' || !used.length) break;
+      msgs.push({ role: 'assistant', content: res.blocks.filter(b => !(b.type === 'text' && !b.text)).map(passBlock) });
+      const results = used.map(b => {
+        let out; try { out = (TOOLS[b.name] ? TOOLS[b.name](b.input) : 'Unknown tool'); } catch (e) { out = 'Error: ' + e.message; }
+        if (b.name === 'show_visual' && !String(out).startsWith('Error')) { bot.visual = true; addVisualChip(el); }
+        return { type: 'tool_result', tool_use_id: b.id, content: String(out) };
+      });
+      msgs.push({ role: 'user', content: results });
+    }
+    el.classList.remove('typing');
+    if (!bot.text.trim()) { bot.text = bot.visual ? 'یہ لیجیے — Visual Hub میں دیکھیں۔' : '…'; bodyEl.innerHTML = fmt(bot.text); }
+    $('#capText').textContent = bot.text;
+    save(); busy = false;
+    if (S.settings.speak) speak(bot.text); else setState('idle');
+  } catch (e) {
+    el.classList.remove('typing'); busy = false;
+    if (e.name === 'AbortError') { if (!bot.text) c.messages.pop(); el.remove(); setState('idle'); save(); return; }
+    const offline = e instanceof TypeError;
+    bot.err = true; bot.text = offline ? 'انٹرنیٹ نہیں مل رہا۔ کنکشن چیک کریں۔' : e.message;
+    el.classList.add('err'); bodyEl.innerHTML = fmt(bot.text); save(); setState('idle');
+  }
+}
+
+/* ============================================================
+   Visual Hub
+============================================================ */
+function cleanSVG(str) {
+  str = String(str).trim();
+  if (!/<svg[^>]*\sxmlns=/.test(str)) str = str.replace(/<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+  const doc = new DOMParser().parseFromString(str, 'image/svg+xml');
+  const svg = doc.documentElement;
+  if (!svg || svg.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) return null;
+  svg.querySelectorAll('script,foreignObject,iframe,object,embed,use,image,animate,set').forEach(n => n.remove());
+  svg.querySelectorAll('*').forEach(el => [...el.attributes].forEach(a => {
+    const n = a.name.toLowerCase();
+    if (n.startsWith('on') || ((n === 'href' || n.endsWith(':href')) && !a.value.startsWith('#')) || /javascript:/i.test(a.value)) el.removeAttribute(a.name);
+  }));
+  svg.removeAttribute('width'); svg.removeAttribute('height');
+  if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', '0 0 600 400');
+  svg.setAttribute('class', 'diagram');
+  return document.importNode(svg, true);
+}
+let chartInst = null;
+function renderVisual(v) {
+  const viz = $('#viz');
+  try {
+    if (chartInst) { chartInst.destroy(); chartInst = null; }
+    viz.innerHTML = '';
+    const h = document.createElement('h4'); h.textContent = v.title || ''; h.dir = 'auto'; viz.appendChild(h);
+    if (v.caption) { const p = document.createElement('p'); p.className = 'cap'; p.dir = 'auto'; p.textContent = v.caption; viz.appendChild(p); }
+    if (v.kind === 'chart' && v.chart) {
+      const pal = ['#2de2d0', '#ffb454', '#ff6f9c', '#a78bfa', '#4ade80', '#60a5fa', '#f87171'];
+      const t = v.chart.type || 'bar', round = ['pie', 'doughnut', 'polarArea'].includes(t);
+      const cv = document.createElement('canvas'); viz.appendChild(cv);
+      const ds = (v.chart.datasets || []).map((d, i) => ({
+        ...d,
+        backgroundColor: round ? (v.chart.labels || []).map((_, j) => pal[j % pal.length] + 'cc') : pal[i % pal.length] + (t === 'line' || t === 'radar' ? '33' : 'cc'),
+        borderColor: round ? '#04080e' : pal[i % pal.length], borderWidth: round ? 2 : 2, tension: .35, fill: t === 'radar' || t === 'line' ? true : undefined,
+      }));
+      Chart.defaults.color = '#9fc4c8'; Chart.defaults.font.family = 'Inter, Naskh, sans-serif';
+      chartInst = new Chart(cv, { type: t, data: { labels: v.chart.labels || [], datasets: ds }, options: {
+        responsive: true, maintainAspectRatio: true, aspectRatio: 1.25,
+        scales: round || t === 'radar' ? (t === 'radar' ? { r: { grid: { color: 'rgba(120,230,220,.2)' }, angleLines: { color: 'rgba(120,230,220,.2)' } } } : {}) : { x: { grid: { color: 'rgba(120,230,220,.1)' } }, y: { grid: { color: 'rgba(120,230,220,.15)' } } },
+      } });
+    } else if (v.kind === 'table' && v.table) {
+      const tb = document.createElement('table');
+      tb.innerHTML = '<thead><tr>' + (v.table.columns || []).map(c => `<th>${esc(c)}</th>`).join('') + '</tr></thead><tbody>' +
+        (v.table.rows || []).map(r => '<tr>' + r.map(c => `<td dir="auto">${esc(c)}</td>`).join('') + '</tr>').join('') + '</tbody>';
+      viz.appendChild(tb);
+    } else if (v.kind === 'diagram' && v.svg) {
+      const svg = cleanSVG(v.svg); if (!svg) throw new Error('SVG valid nahi tha');
+      viz.appendChild(svg);
+    } else throw new Error('Visual ka data adhura tha');
+    $('#stageEmpty').hidden = true; viz.hidden = false;
+    $('#hubStatus').textContent = 'Showing';
+    if ($('#app').dataset.view !== 'visual') $('#tabVisual').classList.add('badge');
+    return 'Displayed in the Visual Hub.';
+  } catch (e) { return 'Error: ' + e.message; }
+}
+const SUGGESTIONS = [
+  'پاکستان کی پچھلے 5 سالوں کی GDP گروتھ کا چارٹ بناؤ',
+  'بلیک ہول روشنی کو کیسے موڑتا ہے، ڈایاگرام بناؤ',
+  'پانی کا سائیکل (water cycle) بنا کر دکھاؤ',
+  'پائتھون، جاوا اور جاوا اسکرپٹ کا موازنہ ٹیبل میں',
+];
+function renderSuggest() {
+  const s = $('#suggest'); s.innerHTML = '';
+  SUGGESTIONS.forEach((t, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.dir = 'auto';
+    b.innerHTML = `<em>A${i + 1}</em><span>${esc(t)}</span>`;
+    b.onclick = () => { go('chat'); setTab('voice'); send(t); };
+    s.appendChild(b);
+  });
+}
+
+/* ============================================================
+   Voice: speech recognition + TTS
+============================================================ */
+let listening = false, lastHeard = '', webRec = null;
+
+async function startListening() {
+  if (listening || busy) return;
+  stopSpeaking();
+  lastHeard = '';
+  try {
+    if (isNative) {
+      const SR = plugin('SpeechRecognition');
+      if (!SR) throw new Error('Speech plugin nahi mila');
+      const av = await SR.available();
+      if (!av.available) { toast('Is phone mein speech recognition maujood nahi (Google app install/enable karein).', 5000); return; }
+      let p = await SR.checkPermissions();
+      if (p.speechRecognition !== 'granted') p = await SR.requestPermissions();
+      if (p.speechRecognition !== 'granted') { toast('Mic ki ijazat chahiye. Phone Settings → Apps → Nova → Permissions.', 5000); return; }
+      await SR.removeAllListeners();
+      SR.addListener('partialResults', e => { lastHeard = (e.matches && e.matches[0]) || lastHeard; $('#input').value = lastHeard; });
+      SR.addListener('listeningState', e => { if (e.status === 'stopped') finishListening(); });
+      listening = true; setState('listening');
+      await SR.start({ language: S.settings.speechLang, maxResults: 1, partialResults: true, popup: false });
+    } else {
+      const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!R) { toast('Is browser mein voice input nahi — type karein.'); return; }
+      webRec = new R(); webRec.lang = S.settings.speechLang; webRec.interimResults = true; webRec.maxAlternatives = 1;
+      webRec.onresult = e => { lastHeard = [...e.results].map(r => r[0].transcript).join(' '); $('#input').value = lastHeard; };
+      webRec.onerror = e => { if (e.error === 'not-allowed') toast('Mic ki ijazat chahiye.'); };
+      webRec.onend = finishListening;
+      listening = true; setState('listening'); webRec.start();
+    }
+  } catch (e) {
+    listening = false; setState('idle'); toast('Mic shuru nahi ho saka: ' + (e.message || e));
+  }
+}
+function finishListening() {
+  if (!listening) return;
+  listening = false;
+  const t = lastHeard.trim();
+  if (t) { go('chat'); setTab('voice'); send(t); } else { setState('idle'); toast('کچھ سنائی نہیں دیا — دوبارہ کوشش کریں'); }
+}
+async function stopListening() {
+  if (!listening) return;
+  try { if (isNative) await plugin('SpeechRecognition').stop(); else webRec && webRec.stop(); } catch {}
+  finishListening();
+}
+const toggleMic = () => (listening ? stopListening() : startListening());
+
+const cleanForSpeech = t => t.replace(/\*\*|`|#+ /g, '').replace(/\s+/g, ' ').trim().slice(0, 900);
+const isUrdu = t => ((t.match(/[\u0600-\u06FF]/g) || []).length / Math.max(1, t.replace(/\s/g, '').length)) > 0.3;
+let speakToken = 0;
+async function speak(text) {
+  text = cleanForSpeech(text || ''); if (!text) { setState('idle'); return; }
+  stopSpeaking(); const my = ++speakToken;
+  const lang = isUrdu(text) ? 'ur-PK' : 'en-US';
+  setState('speaking');
+  try {
+    if (isNative && plugin('TextToSpeech')) {
+      await plugin('TextToSpeech').speak({ text, lang, rate: S.settings.rate, pitch: 1, volume: 1, category: 'ambient' });
+    } else if ('speechSynthesis' in window) {
+      await new Promise((res, rej) => {
+        const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = S.settings.rate;
+        const v = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-').startsWith(lang.slice(0, 2)));
+        if (v) u.voice = v; u.onend = res; u.onerror = e => (e.error === 'interrupted' || e.error === 'canceled' ? res() : rej(new Error(e.error)));
+        speechSynthesis.speak(u);
+      });
+    }
+  } catch (e) {
+    if (lang === 'ur-PK') toast('Urdu awaaz is phone mein install nahi. Phone Settings → Text-to-speech → Google → Urdu download karein.', 6000);
+  } finally { if (my === speakToken && uiState === 'speaking') setState('idle'); }
+}
+function stopSpeaking() {
+  speakToken++;
+  try { if (isNative && plugin('TextToSpeech')) plugin('TextToSpeech').stop(); } catch {}
+  try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch {}
+  if (uiState === 'speaking') setState('idle');
+}
+
+/* ============================================================
+   Daily brief ("Three things for you")
+============================================================ */
+const todayKey = () => new Date().toISOString().slice(0, 10);
+const dateLabel = () => new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+function renderBrief() {
+  const b = $('#briefBody'), br = S.brief;
+  let h = `<div class="brief-date">${esc(dateLabel())}</div><h3>Three things for you</h3><p class="brief-sub">Picked from your memories & interests.</p>`;
+  if (!S.settings.apiKey.trim()) h += `<div class="hint" dir="auto">آج کی خبریں لانے کے لیے پہلے Setting میں API key ڈالیں۔<br><button class="btn sm" data-sheet="settings">OPEN SETTING</button></div>`;
+  else if (briefLoading) h += '<div class="hint">Khabrein dhoondh raha hoon…</div>';
+  else if (!br || !br.items?.length) h += `<div class="hint">Aaj ki briefing abhi nahi bani.<br><button class="btn sm" id="briefGo">LOAD</button></div>`;
+  else {
+    (br.items || []).forEach(i => {
+      h += `<${i.url ? 'a href="' + esc(i.url) + '" target="_blank" rel="noopener"' : 'div'} class="card" dir="auto"><b>${esc(i.title)}</b><span>${esc(i.summary || '')}</span>${i.url ? icon('ext') : ''}</${i.url ? 'a' : 'div'}>`;
+    });
+    if (br.summary) h += `<p class="brief-sum" dir="auto">${esc(br.summary)}</p>`;
+  }
+  b.innerHTML = h;
+  const g = $('#briefGo'); if (g) g.onclick = () => loadBrief(true);
+  $$('[data-sheet]', b).forEach(x => x.onclick = () => openSheet(x.dataset.sheet));
+}
+let briefLoading = false;
+function maybeBrief() { if (S.settings.apiKey.trim() && (!S.brief || S.brief.date !== todayKey()) && !briefLoading) loadBrief(false); }
+async function loadBrief(force) {
+  if (!S.settings.apiKey.trim()) { toast('API key chahiye'); return; }
+  if (briefLoading) return;
+  briefLoading = true; renderBrief();
+  const interests = S.memory.map(m => m.fact).join('; ') || 'Pakistan, technology, business';
+  const prompt = `Today is ${dateLabel()}. The user's interests/memories: ${interests}.\nUse web search to find exactly 3 genuinely recent and relevant news items for this user (default to Pakistan, technology and business if unclear). ${LANG_RULE[S.settings.replyLang] || ''}\nReply with ONLY a JSON object, no markdown fences:\n{"items":[{"title":"...","summary":"max 25 words","url":"https://..."}],"summary":"two short sentences overview"}`;
+  const ask = async withSearch => {
+    const body = { model: S.settings.model, max_tokens: 1800, messages: [{ role: 'user', content: prompt }] };
+    if (withSearch) body.tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 3 }];
+    const r = await fetch(API, { method: 'POST', headers: hdrs(), body: JSON.stringify(body) });
+    if (!r.ok) { const e = new Error(apiError(r.status, await r.text())); e.status = r.status; throw e; }
+    return r.json();
+  };
+  try {
+    let j;
+    try { j = await ask(S.skills.search); } catch (e) { if (e.status === 400 && S.skills.search) j = await ask(false); else throw e; }
+    const txt = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    const m = txt.match(/\{[\s\S]*\}/); if (!m) throw new Error('Briefing parse nahi hui');
+    const o = JSON.parse(m[0]);
+    S.brief = { date: todayKey(), items: (o.items || []).slice(0, 3), summary: o.summary || '' }; save();
+  } catch (e) { toast('Briefing: ' + e.message, 5000); }
+  briefLoading = false; renderBrief();
+}
+
+/* ============================================================
+   Sheets: memory / skills / character / settings
+============================================================ */
+const SHEETS = {
+  memory: { title: 'MEMORY', render(b) {
+    b.innerHTML = `<p class="help" dir="auto">Nova ye baatein yaad rakhti hai. Aap bol kar bhi kah sakte hain: "yaad rakhna ke…" ya "bhool jao…".</p>
+      <form class="inline" id="memForm"><input type="text" dir="auto" id="memIn" placeholder="مثلاً: میں کراچی میں رہتا ہوں"><button class="btn" type="submit">ADD</button></form><div id="memList" style="display:flex;flex-direction:column;gap:8px"></div>`;
+    const draw = () => { const l = $('#memList', b); l.innerHTML = S.memory.length ? '' : '<div class="empty-note">Abhi kuch yaad nahi.</div>';
+      S.memory.forEach(m => { const r = document.createElement('div'); r.className = 'row'; r.innerHTML = `<div class="t" dir="auto">${esc(m.fact)}</div><button class="x">${icon('trash')}</button>`; r.querySelector('.x').onclick = () => { S.memory = S.memory.filter(x => x.id !== m.id); save(); draw(); }; l.appendChild(r); }); };
+    $('#memForm', b).onsubmit = e => { e.preventDefault(); const v = $('#memIn', b).value.trim(); if (v) { S.memory.push({ id: uid(), fact: v, ts: Date.now() }); save(); $('#memIn', b).value = ''; draw(); } };
+    draw();
+  } },
+  skills: { title: 'SKILLS', render(b) {
+    const defs = [['memory', 'Memory', 'Aap ki baatein yaad rakhna'], ['notes', 'Notes', 'Bol kar notes banana'], ['search', 'Web search', 'Taaza khabrein aur maloomat'], ['visual', 'Visual Hub', 'Chart, table aur diagram banana']];
+    b.innerHTML = defs.map(([k, n, d]) => `<div class="toggle" data-k="${k}"><div>${n}<small>${d}</small></div><span class="sw ${S.skills[k] ? 'on' : ''}"></span></div>`).join('');
+    $$('.toggle', b).forEach(t => t.onclick = () => { S.skills[t.dataset.k] = !S.skills[t.dataset.k]; save(); $('.sw', t).classList.toggle('on', S.skills[t.dataset.k]); });
+  } },
+  character: { title: 'CHARACTER', render(b) {
+    const c = S.character;
+    b.innerHTML = `<div><label>ASSISTANT KA NAAM</label><input type="text" id="cName" dir="auto" value="${esc(c.name)}"></div>
+      <div><label>AAP KA NAAM</label><input type="text" id="cUser" dir="auto" value="${esc(c.userName)}" placeholder="Nova aap ko kya kahe?"></div>
+      <div><label>ANDAAZ</label><div class="chips" id="cTone">${[['friendly', 'Dostana'], ['formal', 'Sanjida'], ['funny', 'Mazahiya'], ['calm', 'Pur-sukoon']].map(([k, n]) => `<button type="button" data-k="${k}" class="${c.tone === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+      <div><label>RANG</label><div class="chips" id="cCol">${Object.keys(ACCENTS).map(k => `<button type="button" class="sw-color ${c.accent === k ? 'on' : ''}" data-k="${k}" style="background:${ACCENTS[k][0]}" aria-label="${k}"></button>`).join('')}</div></div>
+      <div><label>KHAAS HIDAYAT (OPTIONAL)</label><textarea id="cExtra" dir="auto" placeholder="مثلاً: ہمیشہ مختصر جواب دو، مجھے بھائی کہو…">${esc(c.extra)}</textarea></div>`;
+    $('#cName', b).oninput = e => { c.name = e.target.value; save(); applyAccent(); };
+    $('#cUser', b).oninput = e => { c.userName = e.target.value; save(); };
+    $('#cExtra', b).oninput = e => { c.extra = e.target.value; save(); };
+    $$('#cTone button', b).forEach(x => x.onclick = () => { c.tone = x.dataset.k; save(); $$('#cTone button', b).forEach(y => y.classList.toggle('on', y === x)); });
+    $$('#cCol button', b).forEach(x => x.onclick = () => { c.accent = x.dataset.k; save(); applyAccent(); $$('#cCol button', b).forEach(y => y.classList.toggle('on', y === x)); });
+  } },
+  settings: { title: 'SETTING', render(b) {
+    const s = S.settings;
+    b.innerHTML = `<div><label>CLAUDE API KEY</label><div class="inline"><input type="password" id="sKey" value="${esc(s.apiKey)}" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn sm" type="button" id="sShow">SHOW</button></div>
+        <p class="help">Key sirf aap ke phone mein save hoti hai. Banane ke liye: console.anthropic.com → API Keys. (Free chat plan ki key alag hoti hai — API ke liye Console par credits chahiye.)</p></div>
+      <div><label>MODEL</label><input type="text" id="sModel" value="${esc(s.model)}" autocapitalize="off"></div>
+      <div><label>BOLNE KI ZUBAAN (MIC)</label><select id="sLang"><option value="ur-PK">اردو (ur-PK)</option><option value="en-US">English (en-US)</option><option value="en-GB">English (en-GB)</option><option value="hi-IN">हिन्दी (hi-IN)</option></select></div>
+      <div><label>JAWAB KI ZUBAAN</label><select id="sReply"><option value="urdu">اردو + English</option><option value="roman">Roman Urdu</option><option value="english">English</option></select></div>
+      <div class="toggle" id="sSpeak"><div>Jawab bol kar sunao<small>Text-to-speech</small></div><span class="sw ${s.speak ? 'on' : ''}"></span></div>
+      <div><label>AWAAZ KI RAFTAR: <span id="rv">${s.rate.toFixed(1)}</span>x</label><input type="range" id="sRate" min="0.6" max="1.6" step="0.1" value="${s.rate}"></div>
+      <div class="inline"><button class="btn" type="button" id="sTest">TEST VOICE</button><button class="btn danger" type="button" id="sClear">CLEAR ALL DATA</button></div>`;
+    $('#sLang', b).value = s.speechLang; $('#sReply', b).value = s.replyLang;
+    $('#sKey', b).oninput = e => { s.apiKey = e.target.value.trim(); save(); };
+    $('#sShow', b).onclick = e => { const k = $('#sKey', b); k.type = k.type === 'password' ? 'text' : 'password'; e.target.textContent = k.type === 'password' ? 'SHOW' : 'HIDE'; };
+    $('#sModel', b).oninput = e => { s.model = e.target.value.trim() || 'claude-sonnet-5-5'; save(); };
+    $('#sLang', b).onchange = e => { s.speechLang = e.target.value; save(); updateLangBtn(); };
+    $('#sReply', b).onchange = e => { s.replyLang = e.target.value; save(); };
+    $('#sSpeak', b).onclick = () => { s.speak = !s.speak; save(); $('#sSpeak .sw', b).classList.toggle('on', s.speak); };
+    $('#sRate', b).oninput = e => { s.rate = +e.target.value; $('#rv', b).textContent = s.rate.toFixed(1); save(); };
+    $('#sTest', b).onclick = () => speak(s.speechLang.startsWith('ur') ? 'السلام علیکم! میں آپ کی اسسٹنٹ ہوں۔' : 'Hello! I am your assistant.');
+    $('#sClear', b).onclick = () => { if (confirm('Saari chats, notes, memory aur key delete ho jayengi. Pakka?')) { localStorage.removeItem(KEY); location.reload(); } };
+  } },
+};
+function openSheet(k) {
+  const d = SHEETS[k]; if (!d) return;
+  $('#sheetTitle').textContent = d.title; d.render($('#sheetBody'));
+  $('#sheet').hidden = false; $('#scrim').hidden = false;
+}
+function closeSheet() { $('#sheet').hidden = true; $('#scrim').hidden = true; if (S.settings.apiKey.trim()) { renderBrief(); } }
+
+/* ============================================================
+   Connector wires between the node tags and the avatar card
+============================================================ */
+function drawWires() {
+  const hero = $('#hero'), svg = $('#wires'); if (!hero || hero.offsetParent === null) return;
+  const hr = hero.getBoundingClientRect(), ar = $('#avatarCard').getBoundingClientRect();
+  const nodes = $$('.node'); const cols = ['#2de2d0', '#3dff5a', '#ff2f45', '#f2f7f8'];
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  cols[0] = accent;
+  const ex = ar.left - hr.left, ey = ar.top - hr.top + ar.height * .42;
+  svg.setAttribute('viewBox', `0 0 ${hr.width} ${hr.height}`);
+  svg.innerHTML = '';
+  nodes.forEach((n, i) => {
+    const r = n.getBoundingClientRect(); const x1 = r.right - hr.left, y1 = r.top - hr.top + r.height / 2;
+    const bendX = x1 + 14 + i * 3, midX = ex - 22 + (i - 1.5) * 4, ty = ey + (i - 1.5) * 4;
+    const d = `M${x1} ${y1}H${bendX}L${midX} ${ty}H${ex}`;
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', d); p.setAttribute('stroke', cols[i]); p.style.color = cols[i]; p.setAttribute('id', 'w' + i); svg.appendChild(p);
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('r', 3); c.setAttribute('fill', '#fff'); c.style.color = cols[i];
+    const a = document.createElementNS('http://www.w3.org/2000/svg', 'animateMotion');
+    a.setAttribute('dur', (2.6 + i * .5) + 's'); a.setAttribute('repeatCount', 'indefinite'); a.setAttribute('path', d);
+    c.appendChild(a); svg.appendChild(c);
+    const e = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    e.setAttribute('cx', x1); e.setAttribute('cy', y1); e.setAttribute('r', 3.5); e.setAttribute('fill', cols[i]); e.style.color = cols[i]; svg.appendChild(e);
+  });
+}
+
+/* ============================================================
+   Globe (dotted, rotating, stylised continents)
+============================================================ */
+function startGlobe() {
+  const cv = $('#globe'), ctx = cv.getContext('2d'); const W = cv.width, R = W * .44, cx = W / 2, cy = W / 2;
+  const polys = [
+    [[-168,66],[-140,70],[-95,72],[-60,60],[-55,48],[-70,42],[-80,30],[-97,18],[-85,10],[-105,20],[-118,32],[-125,48],[-140,60]],
+    [[-80,10],[-60,10],[-35,-5],[-40,-22],[-58,-38],[-68,-55],[-75,-45],[-72,-20],[-81,-5]],
+    [[-10,36],[-9,43],[0,50],[10,56],[30,70],[40,60],[40,45],[28,40],[15,38],[3,37]],
+    [[-17,15],[-10,35],[10,37],[32,31],[43,12],[51,11],[40,-15],[33,-27],[20,-35],[12,-17],[8,4],[-8,5]],
+    [[40,45],[40,60],[60,72],[100,77],[140,72],[170,65],[142,45],[122,30],[110,20],[105,10],[100,2],[88,22],[78,8],[68,22],[57,25],[48,30],[36,36],[28,40]],
+    [[35,30],[48,30],[57,25],[59,22],[52,16],[43,12],[35,28]],
+    [[114,-22],[130,-12],[142,-11],[153,-27],[146,-39],[135,-35],[115,-34]],
+    [[-50,60],[-20,82],[-20,70],[-45,60]],
+  ];
+  const inPoly = (x, y, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, yi] = p[i], [xj, yj] = p[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const pts = [];
+  for (let lat = -84; lat <= 84; lat += 4.5) {
+    const step = 4.5 / Math.max(.25, Math.cos(lat * Math.PI / 180));
+    for (let lon = -180; lon < 180; lon += step) pts.push({ lat, lon, land: polys.some(p => inPoly(lon, lat, p)) });
+  }
+  const cities = [[24.86, 67.0], [31.5, 74.3], [51.5, -0.1], [40.7, -74], [25.2, 55.3], [35.7, 139.7], [-33.9, 151.2], [-23.5, -46.6]];
+  let rot = -60, last = 0, raf;
+  const proj = (lat, lon) => {
+    const la = lat * Math.PI / 180, lo = (lon + rot) * Math.PI / 180, tilt = .35;
+    let x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo);
+    const y2 = y * Math.cos(tilt) - z * Math.sin(tilt), z2 = y * Math.sin(tilt) + z * Math.cos(tilt);
+    return [cx + x * R, cy - y2 * R, z2];
+  };
+  const rgb = () => getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim();
+  function frame(t) {
+    raf = requestAnimationFrame(frame);
+    if (t - last < 33 || document.hidden || cv.offsetParent === null) return; last = t;
+    rot += .35; const c = rgb();
+    ctx.clearRect(0, 0, W, W);
+    const g = ctx.createRadialGradient(cx, cy, R * .2, cx, cy, R * 1.12);
+    g.addColorStop(0, `rgba(${c},.10)`); g.addColorStop(.85, `rgba(${c},.18)`); g.addColorStop(1, `rgba(${c},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.12, 0, 7); ctx.fill();
+    ctx.strokeStyle = `rgba(${c},.55)`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+    for (const p of pts) {
+      const [x, y, z] = proj(p.lat, p.lon); if (z < 0) continue;
+      ctx.fillStyle = p.land ? `rgba(${c},${.35 + z * .6})` : `rgba(${c},${.06 + z * .1})`;
+      const s = p.land ? 1.7 : 1; ctx.fillRect(x - s / 2, y - s / 2, s, s);
+    }
+    const pulse = (Math.sin(t / 350) + 1) / 2;
+    for (const [la, lo] of cities) {
+      const [x, y, z] = proj(la, lo); if (z < .05) continue;
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, 7); ctx.fill();
+      ctx.strokeStyle = `rgba(${c},${.8 - pulse * .7})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 3 + pulse * 9, 0, 7); ctx.stroke();
+    }
+  }
+  raf = requestAnimationFrame(frame);
+}
+
+/* Smoky avatar: slowly animate the turbulence filter */
+function startAvatar() {
+  const turb = $('#turb'); if (!turb || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let f = 0;
+  const loop = () => { requestAnimationFrame(loop); if (document.hidden || (f++ % 3)) return;
+    const t = performance.now() / 1000;
+    turb.setAttribute('baseFrequency', `${(0.011 + Math.sin(t * .5) * .003).toFixed(4)} ${(0.02 + Math.cos(t * .37) * .005).toFixed(4)}`); };
+  loop();
+}
+
+/* ============================================================
+   Wire up
+============================================================ */
+function updateLangBtn() { $('#langBtn').textContent = S.settings.speechLang.startsWith('ur') ? 'اردو' : S.settings.speechLang.slice(0, 2).toUpperCase(); }
+function updateNet() { const p = $('#netPill'); const on = navigator.onLine; p.classList.toggle('off', !on); $('span', p).textContent = on ? 'Online' : 'Offline'; }
+
+function init() {
+  applyAccent(); paintIcons();
+  $('#sendBtn').innerHTML = icon('send'); $('#micBtn').innerHTML = icon('mic'); $('#stopSpeak').innerHTML = icon('stop');
+  $('#noteAdd').innerHTML = icon('plus'); $('#sheetClose').innerHTML = icon('x'); $('#topSettings').innerHTML = icon('gear'); $('#briefRefresh').innerHTML = icon('refresh');
+  updateLangBtn(); updateNet(); renderChat(); renderNotes(); renderBrief(); renderSuggest(); setState('idle');
+
+  $$('#tabbar button').forEach(b => b.onclick = () => go(b.dataset.go));
+  $$('.tab').forEach(t => t.onclick = () => setTab(t.dataset.tab));
+  $$('[data-sheet]').forEach(b => b.onclick = () => openSheet(b.dataset.sheet));
+  $('#sheetClose').onclick = closeSheet; $('#scrim').onclick = closeSheet;
+  $('#micPill').onclick = toggleMic; $('#micBtn').onclick = toggleMic;
+  $('#stopSpeak').onclick = stopSpeaking;
+  $('#langBtn').onclick = () => { const o = ['ur-PK', 'en-US']; S.settings.speechLang = o[(o.indexOf(S.settings.speechLang) + 1) % 2]; save(); updateLangBtn(); toast(S.settings.speechLang === 'ur-PK' ? 'Mic: اردو' : 'Mic: English'); };
+  $('#composer').onsubmit = e => { e.preventDefault(); send($('#input').value); };
+  $('#noteForm').onsubmit = e => { e.preventDefault(); const v = $('#noteInput').value.trim(); if (v) { S.notes.unshift({ id: uid(), title: '', text: v, ts: Date.now() }); save(); $('#noteInput').value = ''; renderNotes(); } };
+  $('#newChat').onclick = () => { if (busy && abortCtl) abortCtl.abort(); S.currentChat = null; save(); renderChat(); setTab('voice'); $('#capText').textContent = ''; };
+  $('#briefRefresh').onclick = () => loadBrief(true);
+  window.addEventListener('online', updateNet); window.addEventListener('offline', updateNet);
+  window.addEventListener('resize', () => requestAnimationFrame(drawWires));
+  new ResizeObserver(() => drawWires()).observe($('#hero'));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawWires);
+
+  // Android back button closes sheet / returns to Home
+  const App = plugin('App');
+  if (App && App.addListener) App.addListener('backButton', () => { if (!$('#sheet').hidden) closeSheet(); else if ($('#app').dataset.view !== 'home') go('home'); else App.exitApp && App.exitApp(); });
+
+  drawWires(); startGlobe(); startAvatar();
+  if (!S.settings.apiKey.trim() && !localStorage.getItem('nova.welcomed')) { try { localStorage.setItem('nova.welcomed', '1'); } catch {} setTimeout(() => openSheet('settings'), 600); }
+  maybeBrief();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+// test hooks (harmless in production)
+window.__nova = { S: () => S, renderVisual, send, openSheet, go };
+})();
+
+</script>
+</body>
+</html>
